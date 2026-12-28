@@ -1,0 +1,42 @@
+<!doctype html><meta charset="utf-8"><title>ACN/PCN B777 & B787</title>
+<meta name="claude:search" content="ACN/PCN pavement calculator for Boeing 777 and 787 variants. Pick the aircraft and PCN code, enter weight in kg, and see ACN, overload status, tyre pressure check and maximum weight.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{--bg:#f4f5f7;--fg:#14171c;--card:#fff;--line:#ccd0d8;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101216;--fg:#eceef2;--card:#1a1e25;--line:#353b46;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101216;--fg:#eceef2;--card:#1a1e25;--line:#353b46;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px system-ui,sans-serif;padding:16px}main{max-width:30rem;margin:auto}
+label{display:block;margin:10px 0}select,input{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:10px;font:inherit;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px}
+#out{background:var(--card);border:3px solid var(--line);border-radius:10px;padding:12px;white-space:pre-line}small{display:block;margin-top:10px}h1{font-size:1.3rem}</style>
+<main><h1>ACN/PCN · B777 &amp; B787</h1>
+<label>Aircraft<select id="ac"></select></label>
+<label>PCN number<input id="pcn" type="number" inputmode="decimal"></label>
+<label>Pavement<select id="pv"><option value="">Select</option><option value="R">R – Rigid</option><option value="F">F – Flexible</option></select></label>
+<label>Subgrade<select id="sg"><option value="">Select</option><option value="0">A – High</option><option value="1">B – Medium</option><option value="2">C – Low</option><option value="3">D – Ultra-low</option></select></label>
+<label>Tyre pressure code<select id="tp"><option value="">Select</option><option value="99">W – Unlimited</option><option value="1.75">X – 1.75 MPa</option><option value="1.25">Y – 1.25 MPa</option><option value="0.5">Z – 0.50 MPa</option></select></label>
+<label>Aircraft weight (kg)<input id="w" type="number" inputmode="numeric"></label>
+<div id="out" aria-live="polite"></div>
+<small>Data: Jeppesen ACN tables supplied by you. 787 lower mass (113398 kg, footnote 5) is only a baseline for the ACN curve, not an operating empty mass, which the tables say is not yet defined. ACN/PCN only, not ACR/PCR. Overload allowance (10% flexible, 5% rigid) is for occasional operations; AIP and company limits take priority.</small></main>
+<script>
+const D={"777-200LR": "348358,145150,64,82,105,127,23,23,27,34,62,69,87,117,20,21,24,31,1.50", "777-300ER": "352441,167829,66,85,109,131,27,28,34,43,64,71,89,120,24,25,29,40,1.52", "777-9": "352442,158757,69,90,114,137,24,27,33,41,66,74,92,124,23,24,28,37,1.58", "777F": "348722,144242,65,82,105,127,23,23,27,34,62,69,87,117,19,21,23,31,1.52", "787-8": "228383,113398,61,71,84,96,26,28,32,37,60,66,81,106,25,27,30,39,1.57", "787-9": "254692,113398,65,76,90,104,25,27,30,35,66,73,88,118,25,26,28,35,1.56", "787-10": "254692,113398,66,77,91,105,26,27,31,35,67,74,89,119,25,26,29,36,1.56"};
+function calc(name,pcn,pv,sg,lim,w){
+ const x=D[name].split(",").map(Number),[max,min]=x,o=(pv=="F"?8:0)+sg,hi=x[2+o],lo=x[6+o];
+ const acn=lo+(hi-lo)*(w-min)/(max-min),limit=pcn*(pv=="F"?110:105)/100;
+ const mw=t=>t<lo?"none (below empty-mass ACN)":Math.min(max,Math.floor(min+(t-lo)*(max-min)/(hi-lo)+1e-6))+" kg";
+ const status=w>max||w<min?"INVALID: weight must be "+min+" to "+max+" kg":acn<=pcn?"WITHIN PCN":acn<=limit?"OVERLOAD: occasional only, consult authority":"NOT PERMITTED: exceeds overload allowance";
+ return {acn,status,tyre:x[18],tyreOk:x[18]<=lim,maxPcn:mw(pcn),maxOver:mw(limit)};
+}
+if(typeof document!="undefined"){
+ const $=i=>document.getElementById(i);
+ $("ac").add(new Option("Select",""));
+ for(const k in D)$("ac").add(new Option(k,k));
+ const run=()=>{
+  const v=["ac","pcn","pv","sg","tp","w"].map(i=>$(i).value),o=$("out");
+  if(v.includes("")){o.textContent="Complete all fields.";o.style.borderColor="";return}
+  const r=calc(v[0],+v[1],v[2],+v[3],+v[4],+v[5]),bad=r.status[0]!="W"||!r.tyreOk;
+  o.style.borderColor=bad?"#d9480f":"#2b8a3e";
+  o.textContent=r.status+"\nTyre "+r.tyre.toFixed(2)+" MPa: "+(r.tyreOk?"OK":"EXCEEDS PAVEMENT LIMIT")+(r.status[0]=="I"?"":"\n\nACN "+(Math.ceil(r.acn*10-1e-6)/10).toFixed(1)+"\nMax weight within PCN: "+r.maxPcn+"\nMax with overload allowance: "+r.maxOver);
+ };
+ document.addEventListener("input",run);run();
+}
+</script>
