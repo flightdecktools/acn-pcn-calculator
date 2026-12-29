@@ -13,7 +13,7 @@ label{display:block;margin:10px 0}select,input{display:block;width:100%;box-sizi
 <label>PCN number<input id="pcn" type="number" inputmode="decimal"></label>
 <label>Pavement<select id="pv"><option value="">Select</option><option value="R">R – Rigid</option><option value="F">F – Flexible</option></select></label>
 <label>Subgrade<select id="sg"><option value="">Select</option><option value="0">A – High</option><option value="1">B – Medium</option><option value="2">C – Low</option><option value="3">D – Ultra-low</option></select></label>
-<label>Tyre pressure code<select id="tp"><option value="">Select</option><option value="99">W – Unlimited</option><option value="1.75">X – 1.75 MPa</option><option value="1.25">Y – 1.25 MPa</option><option value="0.5">Z – 0.50 MPa</option></select></label>
+<label>Tyre pressure code<select id="tp"><option value="">Select</option><option value="99">W – Unlimited</option><option value="1.75">X – 1.75 MPa (254 psi)</option><option value="1.25">Y – 1.25 MPa (181 psi)</option><option value="0.5">Z – 0.50 MPa (73 psi)</option></select></label>
 <label>Aircraft weight (kg)<input id="w" type="number" inputmode="numeric"></label>
 <div id="out" aria-live="polite"></div>
 <small>Data: Jeppesen ACN tables supplied by you. 787 lower mass (113398 kg, footnote 5) is only a baseline for the ACN curve, not an operating empty mass, which the tables say is not yet defined. ACN/PCN only, not ACR/PCR. Overload allowance (10% flexible, 5% rigid) is for occasional operations; AIP and company limits take priority.</small></main>
@@ -35,7 +35,7 @@ if(typeof document!="undefined"){
   if(v.includes("")){o.textContent="Complete all fields.";o.style.borderColor="";return}
   const r=calc(v[0],+v[1],v[2],+v[3],+v[4],+v[5]),bad=r.status[0]!="W"||!r.tyreOk;
   o.style.borderColor=bad?"#d9480f":"#2b8a3e";
-  o.textContent=r.status+"\nTyre "+r.tyre.toFixed(2)+" MPa: "+(r.tyreOk?"OK":"EXCEEDS PAVEMENT LIMIT")+(r.status[0]=="I"?"":"\n\nACN "+(Math.ceil(r.acn*10-1e-6)/10).toFixed(1)+"\nMax weight within PCN: "+r.maxPcn+"\nMax with overload allowance: "+r.maxOver);
+  o.textContent=r.status+"\nTyre "+r.tyre.toFixed(2)+" MPa ("+{"1.50":218,"1.52":221,"1.58":229,"1.57":228,"1.56":226}[r.tyre.toFixed(2)]+" psi): "+(r.tyreOk?"OK":"EXCEEDS PAVEMENT LIMIT")+(r.status[0]=="I"?"":"\n\nACN "+(Math.ceil(r.acn*10-1e-6)/10).toFixed(1)+"\nMax weight within PCN: "+r.maxPcn+"\nMax with overload allowance: "+r.maxOver);
  };
  document.addEventListener("input",run);run();
 }
