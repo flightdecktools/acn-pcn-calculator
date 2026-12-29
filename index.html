@@ -16,9 +16,11 @@ label{display:block;margin:10px 0}select,input{display:block;width:100%;box-sizi
 <label>Tyre pressure code<select id="tp"><option value="">Select</option><option value="99">W – Unlimited</option><option value="1.75">X – 1.75 MPa (254 psi)</option><option value="1.25">Y – 1.25 MPa (181 psi)</option><option value="0.5">Z – 0.50 MPa (73 psi)</option></select></label>
 <label>Aircraft weight (kg)<input id="w" type="number" inputmode="numeric"></label>
 <div id="out" aria-live="polite"></div>
-<small>Data: Jeppesen ACN tables. 787 lower mass (113398 kg) is only a baseline for the ACN curve, not an operating empty mass, which the tables say is not yet defined.
- ACN/PCN only, not ACR/PCR. Overload allowance (10% flexible, 5% rigid, 5% unknown pavement structure) is for occasional operations.
- Where overload operations are conducted the appropriate authority should be consulted.
+<small>Data: Jeppesen ACN tables.<br>
+ 787 lower mass (113398 kg) is only a baseline for the ACN curve, not an operating empty mass, which the tables say is not yet defined.<br>
+ ACN/PCN only, not ACR/PCR.<br>
+ Overload allowance (10% flexible, 5% rigid, 5% unknown pavement structure) is for occasional operations.<br>
+ Where overload operations are conducted the appropriate authority should be consulted.<br>
  AIP and company limits take priority.</small></main>
 <script>
 const D={"777-200LR": "348358,145150,64,82,105,127,23,23,27,34,62,69,87,117,20,21,24,31,1.50", "777-300ER": "352441,167829,66,85,109,131,27,28,34,43,64,71,89,120,24,25,29,40,1.52", "777-9": "352442,158757,69,90,114,137,24,27,33,41,66,74,92,124,23,24,28,37,1.58", "777F": "348722,144242,65,82,105,127,23,23,27,34,62,69,87,117,19,21,23,31,1.52", "787-8": "228383,113398,61,71,84,96,26,28,32,37,60,66,81,106,25,27,30,39,1.57", "787-9": "254692,113398,65,76,90,104,25,27,30,35,66,73,88,118,25,26,28,35,1.56", "787-10": "254692,113398,66,77,91,105,26,27,31,35,67,74,89,119,25,26,29,36,1.56"};
